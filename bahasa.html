@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kuiz Bahasa Melayu 🇲🇾</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#a16207,#9f1239); font-family:Segoe UI,sans-serif; color:white; }
+  .box { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:18px;
+         padding:30px 34px; width:480px; text-align:center; }
+  h1 { margin:0 0 6px; }
+  .sub { opacity:.8; margin-bottom:20px; }
+  .years { display:flex; flex-direction:column; gap:12px; }
+  .yearBtn { font-size:20px; padding:16px; border:none; border-radius:12px; cursor:pointer; font-weight:bold;
+             background:white; color:#9f1239; transition:transform .15s; }
+  .yearBtn:hover { transform:scale(1.03); }
+  .yearBtn small { display:block; font-weight:normal; font-size:13px; opacity:.7; margin-top:4px; }
+  .top { display:flex; justify-content:space-between; font-size:14px; opacity:.9; }
+  .bar { height:8px; background:rgba(255,255,255,.2); border-radius:8px; margin:10px 0 22px; overflow:hidden; }
+  .bar div { height:100%; background:#facc15; transition:width .3s; }
+  #q { font-size:22px; font-weight:bold; margin-bottom:22px; min-height:90px; display:flex; align-items:center; justify-content:center; line-height:1.4; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opt { font-size:17px; padding:14px; border:none; border-radius:12px; cursor:pointer; background:white; color:#0f172a;
+         font-weight:600; text-align:left; transition:.15s; }
+  .opt b { color:#9f1239; margin-right:8px; }
+  .opt:hover:not(:disabled) { transform:scale(1.03); }
+  .opt.right { background:#22c55e; color:white; } .opt.wrong { background:#ef4444; color:white; }
+  .opt:disabled { cursor:default; }
+  #feedback { margin-top:16px; font-size:17px; min-height:26px; font-weight:bold; }
+  .next { margin-top:14px; font-size:18px; padding:10px 28px; border:none; border-radius:10px; background:#facc15;
+          color:#0f172a; font-weight:bold; cursor:pointer; }
+  .big { font-size:64px; margin:10px 0; }
+  .review { text-align:left; max-height:260px; overflow-y:auto; background:rgba(0,0,0,.2); border-radius:10px;
+            padding:10px 14px; margin-top:16px; font-size:14px; line-height:1.8; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <div class="box" id="app"></div>
+
+<script>
+// Format: [soalan, JAWAPAN BETUL, salah1, salah2, salah3]
+const BANK = {
+  1: [
+    ["🍌 Ini ialah buah …", "pisang", "epal", "betik", "nanas"],
+    ["🐄 Ini ialah seekor …", "lembu", "kambing", "kucing", "itik"],
+    ["🐓 Ini ialah seekor …", "ayam", "burung", "itik", "angsa"],
+    ["🏠 Ini ialah sebuah …", "rumah", "kereta", "sekolah", "kedai"],
+    ["✏️ Ini ialah sebatang …", "pensel", "buku", "beg", "kerusi"],
+    ["⚽ Ini ialah sebiji …", "bola", "buku", "kasut", "topi"],
+    ["🌧️ Air yang turun dari langit dipanggil …", "hujan", "angin", "awan", "pelangi"],
+    ["Suku kata pertama bagi 'buku' ialah …", "bu", "ku", "bk", "uk"],
+    ["Suku kata 'ma' + 'ta' menjadi …", "mata", "tama", "mat", "maat"],
+    ["Suku kata 'ru' + 'mah' menjadi …", "rumah", "murah", "rumuh", "ramah"],
+    ["Perkataan 'sekolah' ada berapa suku kata?", "3", "2", "4", "5"],
+    ["Perkataan 'kaki' ada berapa suku kata?", "2", "1", "3", "4"],
+    ["Huruf vokal ialah …", "a, e, i, o, u", "b, c, d, f, g", "a, b, c, d, e", "x, y, z, w, v"],
+    ["Yang manakah huruf vokal?", "i", "k", "m", "s"],
+    ["Pilih ejaan yang betul.", "sekolah", "skolah", "sekola", "sekulah"],
+    ["Pilih ejaan yang betul.", "kucing", "kuching", "kucin", "kocing"],
+    ["Pilih ejaan yang betul.", "makan", "mekan", "makkan", "makn"],
+    ["Ibu kepada ibu kita dipanggil …", "nenek", "kakak", "makcik", "adik"],
+    ["Bapa kepada bapa kita dipanggil …", "datuk", "abang", "pakcik", "adik"],
+    ["Adik-beradik perempuan yang lebih tua dipanggil …", "kakak", "abang", "adik", "nenek"],
+    ["Kita menulis dengan menggunakan …", "pensel", "sudu", "pinggan", "bantal"],
+    ["Kita makan nasi di atas …", "pinggan", "buku", "kasut", "bantal"],
+    ["Kita tidur di atas …", "katil", "meja", "dapur", "pintu"],
+    ["Kita memakai … di kaki.", "kasut", "topi", "baju", "cermin mata"],
+    ["Lawan bagi 'besar' ialah …", "kecil", "tinggi", "panjang", "gemuk"],
+    ["Lawan bagi 'tinggi' ialah …", "rendah", "besar", "jauh", "laju"],
+    ["Lawan bagi 'siang' ialah …", "malam", "pagi", "petang", "tengah hari"],
+    ["Lawan bagi 'panas' ialah …", "sejuk", "hangat", "terik", "kering"],
+    ["Lawan bagi 'gembira' ialah …", "sedih", "suka", "seronok", "riang"],
+    ["Apabila berjumpa guru pada waktu pagi, kita ucapkan …", "Selamat pagi, cikgu.", "Selamat malam, cikgu.", "Selamat tinggal, cikgu.", "Selamat jalan, cikgu."],
+    ["Apabila menerima hadiah, kita ucapkan …", "Terima kasih.", "Maafkan saya.", "Selamat tinggal.", "Tumpang lalu."],
+    ["Apabila membuat salah, kita ucapkan …", "Maafkan saya.", "Terima kasih.", "Selamat pagi.", "Sama-sama."],
+    ["Apabila orang berterima kasih kepada kita, kita jawab …", "Sama-sama.", "Maafkan saya.", "Tumpang lalu.", "Selamat malam."],
+    ["Apabila hendak lalu di hadapan orang, kita ucapkan …", "Tumpang lalu.", "Terima kasih.", "Selamat datang.", "Sama-sama."],
+    ["Ali … nasi lemak. (perbuatan)", "makan", "tidur", "mandi", "lari"],
+    ["Adik … susu di dalam gelas.", "minum", "makan", "baca", "tulis"],
+    ["Kakak … buku cerita.", "membaca", "memakan", "meminum", "menyapu"],
+    ["Ayah … kereta ke pejabat.", "memandu", "memasak", "menyanyi", "menjahit"],
+    ["Bunyi kucing ialah …", "meow", "mo", "kokok", "guk-guk"],
+    ["Ayam jantan … pada waktu pagi.", "berkokok", "menyalak", "mengiau", "mengembek"],
+    ["Bendera Malaysia dipanggil …", "Jalur Gemilang", "Sang Saka", "Union Jack", "Bintang Biru"],
+    ["Hari selepas Isnin ialah …", "Selasa", "Ahad", "Rabu", "Jumaat"],
+    ["Hari sebelum Sabtu ialah …", "Jumaat", "Ahad", "Khamis", "Isnin"],
+    ["Ada berapa hari dalam seminggu?", "tujuh", "lima", "enam", "sepuluh"],
+    ["Warna daun ialah …", "hijau", "merah", "ungu", "hitam"],
+    ["Warna langit pada waktu siang ialah …", "biru", "hitam", "coklat", "merah jambu"],
+    ["Ayat yang betul ialah …", "Saya pergi ke sekolah.", "Sekolah saya pergi ke.", "Ke pergi saya sekolah.", "Pergi sekolah ke saya."],
+    ["Ayat bermula dengan huruf …", "besar", "kecil", "nombor", "titik"],
+    ["Ayat penyata berakhir dengan tanda …", "noktah (.)", "soal (?)", "koma (,)", "seru (!)"],
+    ["Satu ditambah satu ialah …", "dua", "tiga", "satu", "empat"],
+  ],
+  2: [
+    ["Penjodoh bilangan untuk 'kucing' ialah …", "seekor", "sebuah", "sebatang", "sebiji"],
+    ["Penjodoh bilangan untuk 'kereta' ialah …", "sebuah", "seekor", "sehelai", "sebiji"],
+    ["Penjodoh bilangan untuk 'baju' ialah …", "sehelai", "sebuah", "seekor", "sebatang"],
+    ["Penjodoh bilangan untuk 'pensel' ialah …", "sebatang", "sehelai", "seekor", "sebuah"],
+    ["Penjodoh bilangan untuk 'bola' ialah …", "sebiji", "sebatang", "sehelai", "seekor"],
+    ["Penjodoh bilangan untuk 'manusia' ialah …", "seorang", "seekor", "sebuah", "sebiji"],
+    ["Penjodoh bilangan untuk 'kertas' ialah …", "sehelai", "sebiji", "seekor", "sebuah"],
+    ["Kata nama khas ditulis bermula dengan huruf …", "besar", "kecil", "condong", "nombor"],
+    ["Yang manakah kata nama khas?", "Kuala Lumpur", "bandar", "sekolah", "sungai"],
+    ["Yang manakah kata nama am?", "guru", "Cikgu Aminah", "Pulau Pinang", "Ahmad"],
+    ["Yang manakah kata kerja?", "berlari", "cantik", "meja", "merah"],
+    ["Yang manakah kata adjektif (sifat)?", "cantik", "menulis", "buku", "berjalan"],
+    ["Kata ganti nama diri pertama ialah …", "saya", "kamu", "dia", "mereka"],
+    ["Kata ganti nama untuk orang yang kita bercakap dengannya ialah …", "kamu", "saya", "dia", "kami"],
+    ["Ali dan Abu ialah kawan saya. … tinggal di Ipoh.", "Mereka", "Dia", "Saya", "Kamu"],
+    ["Imbuhan 'me-' + 'tulis' menjadi …", "menulis", "metulis", "mentulis", "mengtulis"],
+    ["Imbuhan 'me-' + 'baca' menjadi …", "membaca", "mebaca", "menbaca", "mengbaca"],
+    ["Imbuhan 'me-' + 'sapu' menjadi …", "menyapu", "mesapu", "mensapu", "mengsapu"],
+    ["Imbuhan 'ber-' + 'lari' menjadi …", "berlari", "belari", "berari", "bererlari"],
+    ["Imbuhan 'pe-' + 'tani' (orang yang bertani) menjadi …", "petani", "pentani", "pertani", "mentani"],
+    ["Kata hubung yang betul: Saya suka makan nasi … ayam.", "dan", "tetapi", "kerana", "atau"],
+    ["Adik menangis … terjatuh.", "kerana", "dan", "tetapi", "atau"],
+    ["Rumahnya kecil … bersih.", "tetapi", "kerana", "atau", "supaya"],
+    ["Awak mahu air teh … kopi?", "atau", "kerana", "tetapi", "dan juga"],
+    ["Bola itu berada … bawah meja.", "di", "ke", "dari", "pada"],
+    ["Ayah pergi … pasar.", "ke", "di", "dari", "untuk"],
+    ["Surat ini … kawan saya di Johor.", "daripada", "dari", "di", "ke"],
+    ["Seorang … merawat pesakit di hospital.", "doktor", "petani", "nelayan", "tukang masak"],
+    ["Seorang … menangkap ikan di laut.", "nelayan", "petani", "posmen", "jurutera"],
+    ["Seorang … menghantar surat.", "posmen", "bomba", "polis", "doktor"],
+    ["Seorang … memadam kebakaran.", "ahli bomba", "posmen", "guru", "jurujual"],
+    ["Seorang … mengajar murid di sekolah.", "guru", "nelayan", "doktor", "pilot"],
+    ["Seerti bagi 'cantik' ialah …", "indah", "hodoh", "buruk", "kotor"],
+    ["Seerti bagi 'pandai' ialah …", "bijak", "malas", "bodoh", "lambat"],
+    ["Seerti bagi 'besar' ialah …", "luas", "sempit", "kecil", "halus"],
+    ["Lawan bagi 'rajin' ialah …", "malas", "pandai", "kuat", "baik"],
+    ["Lawan bagi 'masuk' ialah …", "keluar", "naik", "datang", "tiba"],
+    ["Lawan bagi 'berat' ialah …", "ringan", "besar", "keras", "tebal"],
+    ["Lawan bagi 'bersih' ialah …", "kotor", "kemas", "cantik", "baru"],
+    ["Tanda soal (?) digunakan di akhir ayat …", "tanya", "penyata", "seruan", "perintah"],
+    ["Pilih ayat tanya yang betul.", "Di manakah rumah kamu?", "Rumah kamu di mana.", "Di manakah rumah kamu!", "Rumah kamu, di mana"],
+    ["Kata tanya untuk bertanya tempat ialah …", "di mana", "siapa", "bila", "berapa"],
+    ["Kata tanya untuk bertanya orang ialah …", "siapa", "apa", "berapa", "bila"],
+    ["Kata tanya untuk bertanya masa ialah …", "bila", "siapa", "di mana", "apa"],
+    ["Kata tanya untuk bertanya jumlah ialah …", "berapa", "siapa", "bila", "mengapa"],
+    ["Pilih ejaan yang betul.", "perpustakaan", "perpustakan", "pepustakaan", "perpusatakaan"],
+    ["Pilih ejaan yang betul.", "kebersihan", "kebesihan", "kabersihan", "kebersehan"],
+    ["Kita membeli makanan di …", "kantin", "perpustakaan", "tandas", "padang"],
+    ["Kita meminjam buku di …", "perpustakaan", "kantin", "dapur", "bilik air"],
+    ["Pilih ayat yang betul.", "Mereka sedang bermain bola.", "Mereka sedang main bermain bola.", "Bola mereka sedang bermain.", "Sedang mereka bola bermain."],
+  ],
+  3: [
+    ["Simpulan bahasa 'ringan tulang' bermaksud …", "rajin", "malas", "kurus", "lemah"],
+    ["Simpulan bahasa 'berat tulang' bermaksud …", "malas", "rajin", "gemuk", "kuat"],
+    ["Simpulan bahasa 'buah hati' bermaksud …", "orang yang disayangi", "buah-buahan", "jantung", "doktor"],
+    ["Simpulan bahasa 'kaki bangku' bermaksud …", "tidak pandai bermain bola", "kaki yang patah", "suka duduk", "pandai bermain"],
+    ["Simpulan bahasa 'besar kepala' bermaksud …", "degil, tidak mendengar kata", "bijak", "berkepala besar", "pemurah"],
+    ["Simpulan bahasa 'murah hati' bermaksud …", "suka memberi", "kedekut", "pemarah", "pemalu"],
+    ["Simpulan bahasa 'panjang tangan' bermaksud …", "suka mencuri", "tinggi", "rajin menolong", "pandai melukis"],
+    ["Simpulan bahasa 'mulut murai' bermaksud …", "suka bercakap", "pendiam", "suka menyanyi", "suka makan"],
+    ["Peribahasa 'bagai aur dengan tebing' bermaksud …", "saling membantu", "selalu bergaduh", "tinggal di sungai", "suka berenang"],
+    ["Peribahasa 'seperti katak di bawah tempurung' bermaksud …", "berpengetahuan sempit", "suka melompat", "suka bersembunyi", "sangat pandai"],
+    ["Peribahasa 'bersatu teguh, bercerai roboh' mengajar kita supaya …", "bersatu padu", "berpecah", "bergaduh", "bersendirian"],
+    ["Peribahasa 'sediakan payung sebelum hujan' bermaksud …", "bersedia lebih awal", "suka membeli payung", "takut hujan", "suka bermain hujan"],
+    ["Peribahasa 'berat sama dipikul, ringan sama dijinjing' bermaksud …", "bekerjasama susah dan senang", "angkat barang berat", "suka bersenam", "bekerja seorang"],
+    ["Kata ganda bagi 'buku' (banyak buku) ialah …", "buku-buku", "bukubuku", "bu-buku", "buku buku-"],
+    ["Kata ganda berentak: sayur-…", "mayur", "sayur", "sayuran", "bayur"],
+    ["Kata ganda berentak: kuih-…", "muih", "kuih", "luih", "suih"],
+    ["Imbuhan 'ke-…-an' + 'bersih' menjadi …", "kebersihan", "kebersihen", "bersihan", "kebersih"],
+    ["Imbuhan 'pe-…-an' + 'main' menjadi …", "permainan", "pemainan", "bermainan", "mainan-an"],
+    ["Imbuhan 'me-…-kan' + 'besar' menjadi …", "membesarkan", "menbesarkan", "mebesarkan", "membesarkankan"],
+    ["Imbuhan 'ter-' + 'jatuh' menjadi …", "terjatuh", "tejatuh", "terrjatuh", "menjatuh"],
+    ["Imbuhan 'me-' + 'kira' menjadi …", "mengira", "mekira", "menkira", "mengkira"],
+    ["Imbuhan 'me-' + 'pukul' menjadi …", "memukul", "mepukul", "menpukul", "mempukul"],
+    ["Kata adjektif: Gajah itu sangat …", "besar", "berlari", "makan", "buku"],
+    ["'Paling tinggi' sama maksud dengan …", "tertinggi", "bertinggi", "ketinggian", "meninggi"],
+    ["Kata sendi nama 'pada' digunakan untuk …", "manusia, haiwan dan masa", "tempat sahaja", "arah sahaja", "benda bergerak"],
+    ["Kami berkumpul … pukul 8.00 pagi.", "pada", "di", "ke", "dari"],
+    ["Hadiah itu diberikan … Siti.", "kepada", "ke", "di", "dari"],
+    ["Kata perintah yang betul: … tutup pintu itu.", "Tolong", "Mengapa", "Siapa", "Bila"],
+    ["Kata pemeri yang betul: Ali … murid Tahun 3.", "ialah", "adalah", "ia", "iaitu"],
+    ["Kata pemeri yang betul: Rumah itu … cantik.", "sungguh", "ialah", "iaitu", "kerana"],
+    ["Tanda seru (!) digunakan di akhir ayat …", "seruan", "tanya", "penyata", "biasa"],
+    ["Pilih ayat seruan.", "Wah, cantiknya bunga itu!", "Bunga itu cantik.", "Adakah bunga itu cantik?", "Bunga, itu cantik"],
+    ["Ayat aktif: Ali menendang bola. Ayat pasifnya ialah …", "Bola ditendang oleh Ali.", "Bola menendang Ali.", "Ali ditendang bola.", "Ditendang Ali bola oleh."],
+    ["Ayat pasif: Kek itu dimakan oleh adik. Ayat aktifnya ialah …", "Adik memakan kek itu.", "Kek itu memakan adik.", "Adik dimakan kek itu.", "Memakan kek adik itu."],
+    ["Seerti bagi 'gembira' ialah …", "riang", "sedih", "marah", "takut"],
+    ["Seerti bagi 'segera' ialah …", "cepat", "lambat", "perlahan", "esok"],
+    ["Seerti bagi 'sukar' ialah …", "susah", "mudah", "senang", "ringan"],
+    ["Lawan bagi 'jujur' ialah …", "tipu", "baik", "ikhlas", "amanah"],
+    ["Lawan bagi 'berani' ialah …", "penakut", "gagah", "kuat", "hebat"],
+    ["Lawan bagi 'untung' ialah …", "rugi", "kaya", "lebih", "dapat"],
+    ["Golongan kata 'meja, kerusi, papan hitam' ialah …", "perabot / kelengkapan", "haiwan", "buah-buahan", "kenderaan"],
+    ["Golongan kata 'kereta, bas, kapal terbang' ialah …", "kenderaan", "perabot", "pakaian", "makanan"],
+    ["Golongan kata 'rambutan, manggis, durian' ialah …", "buah-buahan", "sayur-sayuran", "bunga", "haiwan"],
+    ["Pilih ejaan yang betul.", "tanggungjawab", "tanggung jawap", "tangungjawab", "tanggungjawap"],
+    ["Pilih ejaan yang betul.", "Malaysia", "Malasia", "Malaysa", "Melaysia"],
+    ["Pilih ejaan yang betul.", "pengetahuan", "pengetauan", "pengatahuan", "pengetahuwan"],
+    ["Ibu negara Malaysia ialah …", "Kuala Lumpur", "Putrajaya", "Johor Bahru", "Ipoh"],
+    ["Hari Kebangsaan Malaysia disambut pada …", "31 Ogos", "16 September", "1 Januari", "1 Mei"],
+    ["Pantun empat kerat mempunyai berapa baris?", "4", "2", "6", "8"],
+    ["Dalam pantun, dua baris pertama dipanggil …", "pembayang", "maksud", "tajuk", "penutup"],
+  ],
+};
+
+const TOTAL = 50;
+const app = document.getElementById("app");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+let year, questions, idx, score, answers;
+
+function home() {
+  app.innerHTML = `
+    <h1>🇲🇾 Kuiz Bahasa Melayu</h1>
+    <div class="sub">Pilih tahun. Setiap set ada ${TOTAL} soalan.</div>
+    <div class="years">
+      ${[1, 2, 3].map(y => `
+        <button class="yearBtn" onclick="start(${y})">Tahun ${y}
+          <small>${["Kosa kata, suku kata, vokal, keluarga, lawan kata, ucapan bertatasusila", "Penjodoh bilangan, golongan kata, imbuhan, kata hubung, kata tanya, seerti", "Simpulan bahasa, peribahasa, kata ganda, imbuhan apitan, ayat aktif/pasif, pantun"][y - 1]}
+          · Terbaik: ${localStorage.getItem("bmBest" + y) ?? "-"}/${TOTAL}</small>
+        </button>`).join("")}
+    </div>`;
+}
+
+function start(y) {
+  year = y;
+  questions = shuffle(BANK[y]).slice(0, TOTAL).map(([q, a, ...w]) => ({ q, a, opts: shuffle([a, ...w]) }));
+  idx = 0; score = 0; answers = [];
+  show();
+}
+
+function show() {
+  const Q = questions[idx];
+  app.innerHTML = `
+    <div class="top"><span>Tahun ${year}</span><span>Soalan ${idx + 1}/${questions.length}</span><span>⭐ ${score}</span></div>
+    <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
+    <div id="q">${Q.q}</div>
+    <div class="opts">
+      ${Q.opts.map((o, i) => `<button class="opt" onclick="answer(${i})"><b>${"ABCD"[i]}</b>${o}</button>`).join("")}
+    </div>
+    <div id="feedback"></div>
+    <div id="nextWrap"></div>`;
+}
+
+function answer(i) {
+  const Q = questions[idx], btns = document.querySelectorAll(".opt");
+  const ok = Q.opts[i] === Q.a;
+  btns.forEach((b, j) => { b.disabled = true; if (Q.opts[j] === Q.a) b.classList.add("right"); });
+  if (ok) score++; else btns[i].classList.add("wrong");
+  answers.push({ q: Q.q, a: Q.a, you: Q.opts[i], ok });
+  document.getElementById("feedback").textContent = ok
+    ? pick(["🎉 Betul!", "👍 Syabas!", "⭐ Bagus!", "💯 Tahniah!"])
+    : `❌ Salah. Jawapan: ${"ABCD"[Q.opts.indexOf(Q.a)]}. ${Q.a}`;
+  document.getElementById("nextWrap").innerHTML =
+    `<button class="next" onclick="next()">${idx + 1 < questions.length ? "Seterusnya ➡" : "Lihat Keputusan 🏁"}</button>`;
+}
+
+function next() { idx++; idx < questions.length ? show() : result(); }
+
+function result() {
+  const n = questions.length, pct = Math.round(score / n * 100);
+  const best = +(localStorage.getItem("bmBest" + year) ?? -1);
+  if (score > best) localStorage.setItem("bmBest" + year, score);
+  const [emoji, msg] = pct >= 90 ? ["🏆", "Cemerlang!"] : pct >= 70 ? ["🌟", "Bagus!"] : pct >= 50 ? ["👍", "Boleh tahan, teruskan usaha!"] : ["💪", "Jangan putus asa, cuba lagi!"];
+  const wrong = answers.filter(x => !x.ok);
+  app.innerHTML = `
+    <h1>Keputusan Tahun ${year}</h1>
+    <div class="big">${emoji}</div>
+    <div style="font-size:32px;font-weight:bold">${score} / ${n}</div>
+    <div style="font-size:20px;margin:6px 0">${pct}% · ${msg}</div>
+    ${wrong.length ? `<div class="review"><b>Semak jawapan salah (${wrong.length}):</b><br>
+      ${wrong.map(x => `• ${x.q} → <span style="color:#86efac">${x.a}</span> <span style="opacity:.6">(awak: ${x.you})</span>`).join("<br>")}</div>` : ""}
+    <button class="next" onclick="start(${year})">Main Semula 🔄</button>
+    <button class="next" style="background:white" onclick="home()">Pilih Tahun</button>`;
+}
+
+home();
+</script>
+</body>
+</html>

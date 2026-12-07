@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Arked Mini 🎮</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#1e1b4b,#7c3aed); font-family:Segoe UI,sans-serif; color:white; }
+  h1 { font-size:42px; margin:0 0 6px; }
+  .sub { opacity:.75; margin-bottom:36px; }
+  .grid { display:flex; gap:24px; flex-wrap:wrap; justify-content:center; padding:0 20px; }
+  a.card { width:200px; padding:28px 20px; border-radius:18px; text-align:center; text-decoration:none; color:white;
+           background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
+           transition:transform .2s, background .2s, box-shadow .2s; }
+  a.card:hover { transform:translateY(-6px) scale(1.03); background:rgba(255,255,255,.2);
+                 box-shadow:0 14px 40px rgba(0,0,0,.35); }
+  .icon { font-size:64px; }
+  .name { font-size:20px; font-weight:700; margin:12px 0 6px; }
+  .desc { font-size:13px; opacity:.75; line-height:1.5; }
+  body { padding:40px 0; box-sizing:border-box; }
+  .section { width:100%; max-width:960px; font-size:24px; font-weight:700; margin:10px 0 16px; padding:0 20px 8px;
+             border-bottom:2px solid rgba(255,255,255,.25); box-sizing:border-box; }
+  .grid { margin-bottom:36px; }
+  a.card.learn { background:rgba(250,204,21,.15); border-color:rgba(250,204,21,.4); }
+  a.card.learn:hover { background:rgba(250,204,21,.28); }
+  .best { margin-top:12px; font-size:12px; background:rgba(0,0,0,.25); padding:4px 10px; border-radius:20px; display:inline-block; }
+</style>
+</head>
+<body>
+  <h1>🎮 Arked Mini</h1>
+  <div class="sub">Main sambil belajar!</div>
+
+  <div class="section">🎮 Game</div>
+  <div class="grid">
+    <a class="card" href="snake.html">
+      <div class="icon">🐍</div>
+      <div class="name">Game Ular</div>
+      <div class="desc">Makan buah, jadi panjang. Jangan langgar diri sendiri!</div>
+      <div class="best">Terbaik: <b id="b-snake">0</b></div>
+    </a>
+    <a class="card" href="tictactoe.html">
+      <div class="icon">❌⭕</div>
+      <div class="name">Tic Tac Toe</div>
+      <div class="desc">Lawan komputer atau kawan. 3 sebaris menang!</div>
+      <div class="best">2 pemain / vs CPU</div>
+    </a>
+    <a class="card" href="flappy.html">
+      <div class="icon">🐤</div>
+      <div class="name">Burung Terbang</div>
+      <div class="desc">Terbang celah paip. Satu silap, habis!</div>
+      <div class="best">Terbaik: <b id="b-flappy">0</b></div>
+    </a>
+    <a class="card" href="teka.html">
+      <div class="icon">🔢</div>
+      <div class="name">Teka Nombor</div>
+      <div class="desc">Teka nombor rahsia dengan cubaan paling sedikit!</div>
+      <div class="best">Terbaik (1–100): <b id="b-teka">-</b></div>
+    </a>
+  </div>
+
+  <div class="section">📚 Belajar</div>
+  <div class="grid">
+    <a class="card learn" href="matematik.html">
+      <div class="icon">🧮</div>
+      <div class="name">Kuiz Matematik</div>
+      <div class="desc">Tahun 1, 2, 3 · 50 soalan ABCD setiap set</div>
+      <div class="best">Belajar sambil main</div>
+    </a>
+    <a class="card learn" href="sains.html">
+      <div class="icon">🔬</div>
+      <div class="name">Kuiz Sains</div>
+      <div class="desc">Tahun 1, 2, 3 · 50 soalan ABCD setiap set</div>
+      <div class="best">Belajar sambil main</div>
+    </a>
+    <a class="card learn" href="english.html">
+      <div class="icon">🇬🇧</div>
+      <div class="name">English Quiz</div>
+      <div class="desc">Year 1, 2, 3 · 50 soalan ABCD setiap set</div>
+      <div class="best">Belajar sambil main</div>
+    </a>
+    <a class="card learn" href="bahasa.html">
+      <div class="icon">🇲🇾</div>
+      <div class="name">Kuiz Bahasa Melayu</div>
+      <div class="desc">Tahun 1, 2, 3 · 50 soalan ABCD setiap set</div>
+      <div class="best">Belajar sambil main</div>
+    </a>
+  </div>
+
+<script>
+  document.getElementById("b-snake").textContent = localStorage.getItem("best") || 0;
+  document.getElementById("b-flappy").textContent = localStorage.getItem("flappyBest") || 0;
+  document.getElementById("b-teka").textContent = localStorage.getItem("tekaBest100") || "-";
+</script>
+</body>
+</html>
