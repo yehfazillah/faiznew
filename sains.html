@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Kuiz Sains 🔬</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#4d7c0f,#0e7490); font-family:Segoe UI,sans-serif; color:white; }
+  .box { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:18px;
+         padding:30px 34px; width:480px; text-align:center; }
+  h1 { margin:0 0 6px; }
+  .sub { opacity:.8; margin-bottom:20px; }
+  .years { display:flex; flex-direction:column; gap:12px; }
+  .yearBtn { font-size:20px; padding:16px; border:none; border-radius:12px; cursor:pointer; font-weight:bold;
+             background:white; color:#3f6212; transition:transform .15s; }
+  .yearBtn:hover { transform:scale(1.03); }
+  .yearBtn small { display:block; font-weight:normal; font-size:13px; opacity:.7; margin-top:4px; }
+  .top { display:flex; justify-content:space-between; font-size:14px; opacity:.9; }
+  .bar { height:8px; background:rgba(255,255,255,.2); border-radius:8px; margin:10px 0 22px; overflow:hidden; }
+  .bar div { height:100%; background:#facc15; transition:width .3s; }
+  #q { font-size:22px; font-weight:bold; margin-bottom:22px; min-height:90px; display:flex; align-items:center; justify-content:center; line-height:1.4; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opt { font-size:16px; padding:14px; border:none; border-radius:12px; cursor:pointer; background:white; color:#0f172a;
+         font-weight:600; text-align:left; transition:.15s; }
+  .opt b { color:#0e7490; margin-right:8px; }
+  .opt:hover:not(:disabled) { transform:scale(1.03); }
+  .opt.right { background:#22c55e; color:white; } .opt.wrong { background:#ef4444; color:white; }
+  .opt:disabled { cursor:default; }
+  #feedback { margin-top:16px; font-size:17px; min-height:26px; font-weight:bold; }
+  .next { margin-top:14px; font-size:18px; padding:10px 28px; border:none; border-radius:10px; background:#facc15;
+          color:#0f172a; font-weight:bold; cursor:pointer; }
+  .big { font-size:64px; margin:10px 0; }
+  .review { text-align:left; max-height:260px; overflow-y:auto; background:rgba(0,0,0,.2); border-radius:10px;
+            padding:10px 14px; margin-top:16px; font-size:14px; line-height:1.8; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <div class="box" id="app"></div>
+
+<script>
+// Format: [soalan, JAWAPAN BETUL, salah1, salah2, salah3]
+const BANK = {
+  1: [
+    ["Deria apakah yang kita guna untuk melihat?", "Mata", "Telinga", "Hidung", "Lidah"],
+    ["Deria apakah yang kita guna untuk mendengar?", "Telinga", "Mata", "Kulit", "Lidah"],
+    ["Kita menghidu bau bunga menggunakan…", "Hidung", "Mata", "Telinga", "Tangan"],
+    ["Lidah digunakan untuk…", "Merasa", "Melihat", "Mendengar", "Menghidu"],
+    ["Kita dapat rasa panas dan sejuk melalui…", "Kulit", "Mata", "Telinga", "Rambut"],
+    ["Berapakah deria yang ada pada manusia?", "5", "3", "4", "7"],
+    ["Gula rasanya…", "Manis", "Masam", "Masin", "Pahit"],
+    ["Garam rasanya…", "Masin", "Manis", "Pahit", "Masam"],
+    ["Limau nipis rasanya…", "Masam", "Manis", "Masin", "Tawar"],
+    ["Peria rasanya…", "Pahit", "Manis", "Masin", "Masam"],
+    ["Yang manakah benda hidup?", "Kucing", "Batu", "Kerusi", "Bola"],
+    ["Yang manakah benda bukan hidup?", "Meja", "Ayam", "Pokok", "Ikan"],
+    ["Benda hidup memerlukan…", "Makanan dan air", "Cat dan berus", "Plastik", "Batu"],
+    ["Benda hidup boleh…", "Membesar", "Pecah sendiri", "Berkarat", "Cair"],
+    ["Haiwan manakah boleh terbang?", "Burung", "Kambing", "Ikan", "Kucing"],
+    ["Haiwan manakah hidup di dalam air?", "Ikan", "Kuda", "Ayam", "Lembu"],
+    ["Haiwan manakah mempunyai sisik?", "Ikan", "Kucing", "Ayam", "Arnab"],
+    ["Ayam badannya diliputi oleh…", "Bulu pelepah", "Sisik", "Cengkerang", "Kulit licin"],
+    ["Kura-kura dilindungi oleh…", "Cengkerang", "Bulu", "Sayap", "Sirip"],
+    ["Ikan bergerak di dalam air menggunakan…", "Sirip", "Kaki", "Sayap", "Paruh"],
+    ["Ular bergerak dengan cara…", "Menjalar", "Terbang", "Melompat", "Berlari dengan kaki"],
+    ["Katak bergerak dengan cara…", "Melompat", "Terbang", "Menjalar", "Berenang sahaja"],
+    ["Bahagian tumbuhan yang menyerap air dari tanah ialah…", "Akar", "Daun", "Bunga", "Buah"],
+    ["Bahagian tumbuhan yang biasanya berwarna hijau ialah…", "Daun", "Akar", "Biji", "Bunga"],
+    ["Bahagian tumbuhan yang menyokong pokok supaya tegak ialah…", "Batang", "Daun", "Bunga", "Akar rambut"],
+    ["Tumbuhan memerlukan … untuk hidup.", "Air dan cahaya matahari", "Gula-gula", "Plastik", "Minyak"],
+    ["Pokok kelapa mempunyai…", "Buah", "Sayap", "Kaki", "Sisik"],
+    ["Magnet boleh menarik…", "Paku besi", "Kertas", "Kayu", "Getah"],
+    ["Bahan manakah yang terapung di atas air?", "Gabus", "Batu", "Paku", "Syiling"],
+    ["Bahan manakah yang tenggelam di dalam air?", "Batu", "Daun kering", "Bola plastik", "Gabus"],
+    ["Kaca jendela diperbuat daripada kaca kerana ia…", "Lut sinar", "Lembut", "Berbulu", "Boleh dimakan"],
+    ["Bahan manakah yang menyerap air?", "Span", "Plastik", "Kaca", "Besi"],
+    ["Bola getah boleh…", "Melantun", "Pecah seperti kaca", "Cair dalam air", "Berkarat"],
+    ["Matahari terbit di sebelah…", "Timur", "Barat", "Utara", "Selatan"],
+    ["Kita nampak bulan dan bintang pada waktu…", "Malam", "Tengah hari", "Pagi sahaja", "Petang sahaja"],
+    ["Hujan turun dari…", "Awan", "Tanah", "Sungai", "Pokok"],
+    ["Air yang dimasukkan ke dalam peti sejuk beku akan menjadi…", "Ais", "Wap", "Pasir", "Minyak"],
+    ["Ais yang diletak di bawah matahari akan…", "Cair", "Membeku", "Membesar", "Menjadi batu"],
+    ["Bunyi kuat yang lama boleh merosakkan…", "Telinga", "Rambut", "Kuku", "Gigi"],
+    ["Kita tidak boleh melihat terus ke arah matahari kerana boleh merosakkan…", "Mata", "Hidung", "Kaki", "Tangan"],
+    ["Haiwan manakah membiak dengan bertelur?", "Ayam", "Kucing", "Lembu", "Kambing"],
+    ["Haiwan manakah melahirkan anak?", "Kucing", "Ayam", "Penyu", "Itik"],
+    ["Anak kucing dipanggil…", "Anak kucing", "Berudu", "Ulat", "Anak ayam"],
+    ["Berudu akan membesar menjadi…", "Katak", "Ikan", "Ular", "Kupu-kupu"],
+    ["Rama-rama berasal daripada…", "Ulat beluncas", "Berudu", "Anak ayam", "Cacing"],
+    ["Lembu makan…", "Rumput", "Daging", "Ikan", "Serangga"],
+    ["Harimau makan…", "Daging", "Rumput", "Daun", "Buah"],
+    ["Kita perlu basuh tangan sebelum makan supaya…", "Bersih daripada kuman", "Tangan jadi panas", "Makanan jadi manis", "Kenyang"],
+    ["Kita bernafas menggunakan…", "Hidung", "Telinga", "Mata", "Rambut"],
+    ["Apakah yang kita perlu untuk bernafas?", "Udara", "Pasir", "Minyak", "Batu"],
+  ],
+  2: [
+    ["Manusia membiak dengan cara…", "Melahirkan anak", "Bertelur", "Biji benih", "Keratan batang"],
+    ["Haiwan yang makan tumbuhan sahaja dipanggil…", "Herbivor", "Karnivor", "Omnivor", "Predator"],
+    ["Haiwan yang makan daging sahaja dipanggil…", "Karnivor", "Herbivor", "Omnivor", "Pengurai"],
+    ["Haiwan yang makan tumbuhan dan daging dipanggil…", "Omnivor", "Herbivor", "Karnivor", "Parasit"],
+    ["Contoh herbivor ialah…", "Kambing", "Harimau", "Helang", "Buaya"],
+    ["Contoh karnivor ialah…", "Singa", "Arnab", "Lembu", "Kuda"],
+    ["Contoh omnivor ialah…", "Ayam", "Rusa", "Zirafah", "Harimau"],
+    ["Ikan bernafas menggunakan…", "Insang", "Paru-paru", "Kulit sahaja", "Trakea"],
+    ["Manusia bernafas menggunakan…", "Paru-paru", "Insang", "Sirip", "Sisik"],
+    ["Katak dewasa boleh bernafas melalui paru-paru dan…", "Kulit lembap", "Sirip", "Sisik", "Bulu"],
+    ["Serangga bernafas melalui…", "Spirakel", "Insang", "Paru-paru", "Hidung"],
+    ["Tumbuhan membiak melalui…", "Biji benih", "Bertelur", "Melahirkan anak", "Bulu"],
+    ["Biji benih memerlukan … untuk bercambah.", "Air, udara dan suhu sesuai", "Gula", "Garam", "Minyak"],
+    ["Pokok keledek boleh membiak melalui…", "Batang/ubi", "Telur", "Spora sahaja", "Bunga plastik"],
+    ["Tumbuhan bergerak balas terhadap … dengan membengkok ke arahnya.", "Cahaya", "Bunyi", "Bau", "Muzik"],
+    ["Daun semalu menguncup apabila…", "Disentuh", "Disiram", "Malam sahaja", "Diberi baja"],
+    ["Akar tumbuhan tumbuh ke arah…", "Air dan graviti (ke bawah)", "Matahari", "Angin", "Langit"],
+    ["Rangka manusia berfungsi untuk…", "Menyokong dan melindungi badan", "Mencerna makanan", "Bernafas", "Melihat"],
+    ["Tengkorak melindungi…", "Otak", "Jantung", "Perut", "Tangan"],
+    ["Tulang rusuk melindungi…", "Jantung dan paru-paru", "Otak", "Mata", "Kaki"],
+    ["Bahagian badan yang boleh dibengkokkan dipanggil…", "Sendi", "Kuku", "Rambut", "Kulit"],
+    ["Contoh sendi ialah…", "Siku", "Kuku", "Gigi", "Rambut"],
+    ["Bahan yang boleh menyerap air dipanggil bahan…", "Penyerap", "Kalis air", "Lut sinar", "Konduktor"],
+    ["Baju hujan diperbuat daripada bahan…", "Kalis air", "Penyerap air", "Lut sinar sahaja", "Mudah cair"],
+    ["Kain tuala dipilih untuk mengelap badan kerana ia…", "Menyerap air", "Kalis air", "Keras", "Berkilat"],
+    ["Bahan semula jadi contohnya…", "Kayu", "Plastik", "Kaca", "Nilon"],
+    ["Bahan buatan manusia contohnya…", "Plastik", "Kayu", "Batu", "Kapas"],
+    ["Getah asli diperoleh daripada…", "Pokok getah", "Batu", "Minyak", "Pasir"],
+    ["Kaca dibuat daripada…", "Pasir", "Kayu", "Kapas", "Kulit haiwan"],
+    ["Cahaya boleh menembusi bahan…", "Lut sinar", "Legap", "Kayu", "Besi"],
+    ["Bayang-bayang terbentuk apabila cahaya dihalang oleh objek…", "Legap", "Lut sinar", "Berwarna", "Berbau"],
+    ["Bunyi dihasilkan oleh objek yang…", "Bergetar", "Diam", "Sejuk", "Basah"],
+    ["Bunyi bergerak paling laju melalui…", "Pepejal", "Udara", "Vakum", "Tiada"],
+    ["Bahan yang boleh mengalirkan elektrik dipanggil…", "Konduktor", "Penebat", "Penyerap", "Legap"],
+    ["Contoh konduktor elektrik ialah…", "Wayar kuprum", "Getah", "Plastik", "Kayu kering"],
+    ["Contoh penebat elektrik ialah…", "Getah", "Besi", "Kuprum", "Aluminium"],
+    ["Bateri ialah sumber…", "Elektrik", "Air", "Makanan", "Udara"],
+    ["Magnet mempunyai dua kutub iaitu…", "Utara dan Selatan", "Timur dan Barat", "Atas dan Bawah", "Kiri dan Kanan"],
+    ["Kutub magnet yang sama akan…", "Menolak", "Menarik", "Melekat", "Hilang"],
+    ["Kutub magnet yang berlainan akan…", "Menarik", "Menolak", "Pecah", "Cair"],
+    ["Tanah liat mempunyai butiran yang…", "Sangat halus", "Sangat kasar", "Besar seperti batu", "Berwarna biru"],
+    ["Tanah yang paling mudah mengalirkan air ialah…", "Pasir", "Tanah liat", "Simen", "Plastisin"],
+    ["Tanah yang paling sesuai untuk tumbuhan ialah…", "Tanah kebun (humus)", "Pasir pantai", "Batu", "Simen"],
+    ["Sisa makanan boleh dijadikan…", "Baja kompos", "Plastik", "Kaca", "Besi"],
+    ["Mengasingkan sampah untuk dikitar semula membantu…", "Menjaga alam sekitar", "Menambah sampah", "Mencemarkan sungai", "Membazir"],
+    ["Air sungai yang tercemar boleh menyebabkan…", "Ikan mati", "Ikan membesar cepat", "Air jadi manis", "Pokok berbuah"],
+    ["Kita minum air kerana badan memerlukan air untuk…", "Kekal sihat", "Jadi berat", "Tidur", "Bermain"],
+    ["Makanan seimbang mengandungi…", "Pelbagai jenis makanan", "Gula-gula sahaja", "Nasi sahaja", "Minyak sahaja"],
+    ["Sayur-sayuran kaya dengan…", "Vitamin dan serat", "Gula", "Garam", "Minyak"],
+    ["Susu baik untuk…", "Tulang dan gigi", "Rambut sahaja", "Kuku sahaja", "Tiada"],
+  ],
+  3: [
+    ["Proses kita mengambil oksigen dan mengeluarkan karbon dioksida dipanggil…", "Pernafasan", "Pencernaan", "Perkumuhan", "Pembiakan"],
+    ["Gas yang kita sedut semasa bernafas ialah…", "Oksigen", "Karbon dioksida", "Nitrogen sahaja", "Wap air sahaja"],
+    ["Gas yang kita hembus lebih banyak semasa bernafas ialah…", "Karbon dioksida", "Oksigen", "Hidrogen", "Helium"],
+    ["Semasa menarik nafas, dada kita…", "Mengembang (naik)", "Mengecut", "Tidak berubah", "Menjadi sejuk"],
+    ["Selepas berlari, kadar pernafasan kita…", "Bertambah", "Berkurang", "Berhenti", "Sama sahaja"],
+    ["Proses menyingkirkan bahan buangan dari badan dipanggil…", "Perkumuhan", "Pernafasan", "Pembiakan", "Tumbesaran"],
+    ["Organ yang menghasilkan air kencing ialah…", "Ginjal", "Jantung", "Otak", "Mata"],
+    ["Kulit menyingkirkan bahan buangan dalam bentuk…", "Peluh", "Air kencing", "Tinja", "Air liur"],
+    ["Paru-paru menyingkirkan…", "Karbon dioksida dan wap air", "Peluh", "Air kencing", "Darah"],
+    ["Tumbuhan menyingkirkan oksigen semasa…", "Fotosintesis", "Tidur", "Berbunga", "Layu"],
+    ["Tumbuhan membuat makanan melalui proses…", "Fotosintesis", "Pernafasan", "Perkumuhan", "Pencairan"],
+    ["Fotosintesis memerlukan cahaya matahari, air dan…", "Karbon dioksida", "Oksigen", "Gula", "Garam"],
+    ["Bahagian tumbuhan yang paling banyak menjalankan fotosintesis ialah…", "Daun", "Akar", "Bunga", "Biji"],
+    ["Tumbuhan menyingkirkan air berlebihan melalui…", "Transpirasi (daun)", "Akar", "Bunga", "Buah"],
+    ["Pokok getah menyingkirkan bahan buangan dalam bentuk…", "Susu getah", "Daun hijau", "Bunga", "Biji"],
+    ["Ukuran tinggi badan biasanya menggunakan unit…", "Sentimeter", "Kilogram", "Liter", "Saat"],
+    ["Jisim diukur dalam unit…", "Kilogram", "Meter", "Liter", "Darjah"],
+    ["Isi padu air diukur dalam unit…", "Mililiter", "Kilogram", "Meter", "Jam"],
+    ["Alat untuk mengukur suhu ialah…", "Termometer", "Pembaris", "Penimbang", "Jam"],
+    ["Alat untuk mengukur jisim ialah…", "Penimbang", "Pembaris", "Termometer", "Silinder penyukat"],
+    ["Alat untuk mengukur isi padu cecair ialah…", "Silinder penyukat", "Pembaris", "Penimbang", "Kompas"],
+    ["Unit suhu ialah…", "Darjah Celsius (°C)", "Kilogram", "Meter", "Liter"],
+    ["Air mendidih pada suhu…", "100 °C", "0 °C", "50 °C", "10 °C"],
+    ["Air membeku pada suhu…", "0 °C", "100 °C", "50 °C", "37 °C"],
+    ["Suhu badan manusia yang sihat lebih kurang…", "37 °C", "0 °C", "100 °C", "60 °C"],
+    ["Perubahan air kepada wap dipanggil…", "Penyejatan", "Pembekuan", "Kondensasi", "Peleburan"],
+    ["Perubahan wap air kepada titisan air dipanggil…", "Kondensasi", "Penyejatan", "Pembekuan", "Pendidihan"],
+    ["Perubahan ais kepada air dipanggil…", "Peleburan (pencairan)", "Pembekuan", "Penyejatan", "Kondensasi"],
+    ["Pakaian basah cepat kering pada hari yang…", "Panas dan berangin", "Hujan", "Sejuk dan lembap", "Gelap"],
+    ["Bahan yang boleh larut dalam air contohnya…", "Gula", "Pasir", "Minyak", "Batu"],
+    ["Bahan yang tidak larut dalam air contohnya…", "Pasir", "Garam", "Gula", "Serbuk kopi"],
+    ["Gula larut lebih cepat dalam air yang…", "Panas dan dikacau", "Sejuk dan tidak dikacau", "Berais", "Berminyak"],
+    ["Larutan berasid mempunyai rasa…", "Masam", "Manis", "Pahit", "Tawar"],
+    ["Contoh bahan berasid ialah…", "Cuka", "Sabun", "Ubat gigi", "Air paip"],
+    ["Contoh bahan beralkali ialah…", "Sabun", "Cuka", "Jus limau", "Asam jawa"],
+    ["Kertas litmus biru bertukar merah dalam bahan…", "Berasid", "Beralkali", "Neutral", "Kering"],
+    ["Air suling bersifat…", "Neutral", "Berasid", "Beralkali", "Masin"],
+    ["Bumi berputar pada paksinya dan menyebabkan…", "Siang dan malam", "Hujan", "Gempa bumi", "Pelangi"],
+    ["Bumi mengambil masa lebih kurang … untuk berputar sekali pada paksinya.", "24 jam", "7 hari", "30 hari", "365 hari"],
+    ["Bumi mengelilingi … ", "Matahari", "Bulan", "Marikh", "Bintang Utara"],
+    ["Bumi mengambil masa lebih kurang … untuk mengelilingi Matahari.", "365 hari", "24 jam", "30 hari", "7 hari"],
+    ["Bulan mengelilingi…", "Bumi", "Marikh", "Zuhal", "Musytari"],
+    ["Satu-satunya planet yang diketahui ada hidupan ialah…", "Bumi", "Marikh", "Zuhrah", "Utarid"],
+    ["Bintang yang paling dekat dengan Bumi ialah…", "Matahari", "Bulan", "Marikh", "Bintang Utara"],
+    ["Mesin ringkas yang membantu mengangkat beban dengan batang dan fulkrum ialah…", "Tuas", "Roda", "Skru", "Baji"],
+    ["Gunting ialah contoh…", "Tuas", "Takal", "Roda dan gandar", "Satah condong"],
+    ["Takal digunakan pada…", "Tiang bendera", "Pensel", "Sudu", "Buku"],
+    ["Tangga landai (ramp) ialah contoh…", "Satah condong", "Takal", "Tuas", "Gear"],
+    ["Daya ialah tolakan atau…", "Tarikan", "Warna", "Bunyi", "Bau"],
+    ["Daya geseran menyebabkan objek yang bergerak…", "Menjadi perlahan", "Menjadi lebih laju", "Terapung", "Berubah warna"],
+  ],
+};
+
+const TOTAL = 50;
+const app = document.getElementById("app");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+let year, questions, idx, score, answers;
+
+function home() {
+  app.innerHTML = `
+    <h1>🔬 Kuiz Sains</h1>
+    <div class="sub">Pilih tahun. Setiap set ada ${TOTAL} soalan.</div>
+    <div class="years">
+      ${[1, 2, 3].map(y => `
+        <button class="yearBtn" onclick="start(${y})">Tahun ${y}
+          <small>${["Deria, benda hidup, haiwan & tumbuhan, bahan", "Pembiakan, rangka, bahan, cahaya, bunyi, elektrik, magnet", "Pernafasan, perkumuhan, ukuran, suhu, asid & alkali, Bumi, mesin ringkas"][y - 1]}
+          · Terbaik: ${localStorage.getItem("sainsBest" + y) ?? "-"}/${TOTAL}</small>
+        </button>`).join("")}
+    </div>`;
+}
+
+function start(y) {
+  year = y;
+  questions = shuffle(BANK[y]).slice(0, TOTAL).map(([q, a, ...w]) => ({ q, a, opts: shuffle([a, ...w]) }));
+  idx = 0; score = 0; answers = [];
+  show();
+}
+
+function show() {
+  const Q = questions[idx];
+  app.innerHTML = `
+    <div class="top"><span>Tahun ${year}</span><span>Soalan ${idx + 1}/${questions.length}</span><span>⭐ ${score}</span></div>
+    <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
+    <div id="q">${Q.q}</div>
+    <div class="opts">
+      ${Q.opts.map((o, i) => `<button class="opt" onclick="answer(${i})"><b>${"ABCD"[i]}</b>${o}</button>`).join("")}
+    </div>
+    <div id="feedback"></div>
+    <div id="nextWrap"></div>`;
+}
+
+function answer(i) {
+  const Q = questions[idx], btns = document.querySelectorAll(".opt");
+  const ok = Q.opts[i] === Q.a;
+  btns.forEach((b, j) => { b.disabled = true; if (Q.opts[j] === Q.a) b.classList.add("right"); });
+  if (ok) score++; else btns[i].classList.add("wrong");
+  answers.push({ q: Q.q, a: Q.a, you: Q.opts[i], ok });
+  document.getElementById("feedback").textContent = ok
+    ? pick(["🎉 Betul!", "👍 Hebat!", "⭐ Bagus!", "🔬 Saintis cilik!"])
+    : `❌ Salah. Jawapan: ${"ABCD"[Q.opts.indexOf(Q.a)]}. ${Q.a}`;
+  document.getElementById("nextWrap").innerHTML =
+    `<button class="next" onclick="next()">${idx + 1 < questions.length ? "Seterusnya ➡" : "Lihat Keputusan 🏁"}</button>`;
+}
+
+function next() { idx++; idx < questions.length ? show() : result(); }
+
+function result() {
+  const n = questions.length, pct = Math.round(score / n * 100);
+  const best = +(localStorage.getItem("sainsBest" + year) ?? -1);
+  if (score > best) localStorage.setItem("sainsBest" + year, score);
+  const [emoji, msg] = pct >= 90 ? ["🏆", "Cemerlang!"] : pct >= 70 ? ["🌟", "Bagus!"] : pct >= 50 ? ["👍", "Boleh tahan, teruskan usaha!"] : ["💪", "Jangan putus asa, cuba lagi!"];
+  const wrong = answers.filter(x => !x.ok);
+  app.innerHTML = `
+    <h1>Keputusan Tahun ${year}</h1>
+    <div class="big">${emoji}</div>
+    <div style="font-size:32px;font-weight:bold">${score} / ${n}</div>
+    <div style="font-size:20px;margin:6px 0">${pct}% · ${msg}</div>
+    ${wrong.length ? `<div class="review"><b>Semak jawapan salah (${wrong.length}):</b><br>
+      ${wrong.map(x => `• ${x.q} → <span style="color:#86efac">${x.a}</span> <span style="opacity:.6">(awak: ${x.you})</span>`).join("<br>")}</div>` : ""}
+    <button class="next" onclick="start(${year})">Main Semula 🔄</button>
+    <button class="next" style="background:white" onclick="home()">Pilih Tahun</button>`;
+}
+
+home();
+</script>
+</body>
+</html>

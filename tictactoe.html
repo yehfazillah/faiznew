@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe ❌⭕</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#0f766e,#1e3a8a); font-family:Segoe UI,sans-serif; color:white; }
+  h1 { margin:0 0 10px; }
+  .controls { display:flex; gap:12px; align-items:center; margin-bottom:14px; flex-wrap:wrap; justify-content:center; }
+  select { font-size:15px; padding:6px 10px; border-radius:8px; border:none; }
+  #status { font-size:20px; margin-bottom:14px; min-height:28px; }
+  #board { display:grid; grid-template-columns:repeat(3,100px); gap:8px; }
+  .cell { width:100px; height:100px; background:rgba(255,255,255,.12); border-radius:12px; font-size:56px;
+          font-weight:bold; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:.15s; }
+  .cell:hover { background:rgba(255,255,255,.22); }
+  .x { color:#fbbf24; } .o { color:#38bdf8; }
+  .old { opacity:.35; animation:blink 1s infinite; }   /* buah paling lama: akan hilang */
+  @keyframes blink { 50% { opacity:.15; } }
+  .win { background:#22c55e !important; color:white; opacity:1 !important; animation:none; }
+  #score { display:flex; gap:24px; margin-top:18px; font-size:16px; }
+  button { margin-top:16px; padding:10px 24px; font-size:16px; border:none; border-radius:8px;
+           background:white; color:#1e3a8a; font-weight:bold; cursor:pointer; }
+  .info { margin-top:12px; font-size:13px; opacity:.75; max-width:340px; text-align:center; line-height:1.5; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <h1>❌ Tic Tac Toe ⭕</h1>
+  <div class="controls">
+    <select id="mode" onchange="newGame()">
+      <option value="easy">🤖 Mudah</option>
+      <option value="medium" selected>🤖 Sederhana</option>
+      <option value="hard">🤖 Susah</option>
+      <option value="2p">👥 2 Pemain</option>
+    </select>
+    <label><input type="checkbox" id="fifo" checked onchange="newGame()"> Gaya FIFO (tiada seri)</label>
+  </div>
+  <div id="status"></div>
+  <div id="board"></div>
+  <div id="score">
+    <span>❌ X: <b id="sx">0</b></span><span>Seri: <b id="sd">0</b></span><span>⭕ O: <b id="so">0</b></span>
+  </div>
+  <button onclick="newGame()">Main Semula</button>
+  <div class="info">FIFO: setiap pemain hanya boleh ada <b>3 buah</b>. Bila letak buah ke-4, buah paling lama
+    (yang berkelip) akan hilang. First In, First Out!</div>
+
+<script>
+const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const MAX = 3;
+const $ = id => document.getElementById(id);
+let board, queue, turn, over, busy, score = { X:0, O:0, D:0 };
+
+const fifo = () => $("fifo").checked;
+const mode = () => $("mode").value;
+
+function newGame() {
+  board = Array(9).fill(null);
+  queue = { X: [], O: [] };          // susunan buah ikut masa diletak
+  turn = "X"; over = false; busy = false;
+  render();
+}
+
+// Letak buah. Dalam FIFO, buang buah paling lama kalau dah ada 3.
+// Pulangkan state baru (tak ubah state asal) supaya AI boleh "cuba" langkah.
+function apply(b, q, i, p, useFifo) {
+  b = [...b]; q = { X: [...q.X], O: [...q.O] };
+  if (useFifo && q[p].length === MAX) b[q[p].shift()] = null;
+  b[i] = p; q[p].push(i);
+  return { b, q };
+}
+
+function lineOf(b, p) { return LINES.find(l => l.every(i => b[i] === p)); }
+
+function play(i) {
+  if (over || busy || board[i]) return;
+  if (mode() !== "2p" && turn === "O") return;
+  move(i);
+  if (!over && mode() !== "2p") {
+    busy = true;
+    setTimeout(() => { move(cpuMove()); busy = false; }, 450);
+  }
+}
+
+function move(i) {
+  ({ b: board, q: queue } = apply(board, queue, i, turn, fifo()));
+  const line = lineOf(board, turn);
+  if (line) { over = true; score[turn]++; return render(line, turn); }
+  if (!fifo() && board.every(Boolean)) { over = true; score.D++; return render(null, "D"); }
+  turn = turn === "X" ? "O" : "X";
+  render();
+}
+
+// ── AI ─────────────────────────────────────────────
+const empties = b => b.map((v, i) => v ? null : i).filter(i => i !== null);
+const rand = a => a[Math.floor(Math.random() * a.length)];
+
+function cpuMove() {
+  const m = mode();
+  if (m === "easy") return Math.random() < 0.25 ? smart() : rand(empties(board));   // kebanyakan rawak
+  if (m === "medium") return Math.random() < 0.15 ? rand(empties(board)) : smart(); // kadang-kadang silap
+  return best();                                                                    // susah: minimax
+}
+
+// Sederhana: menang kalau boleh → halang lawan → tengah → sudut → rawak
+function smart() {
+  for (const p of ["O", "X"])
+    for (const i of empties(board))
+      if (lineOf(apply(board, queue, i, p, fifo()).b, p)) return i;
+  if (!board[4]) return 4;
+  const corners = [0, 2, 6, 8].filter(i => !board[i]);
+  return corners.length ? rand(corners) : rand(empties(board));
+}
+
+// Susah: minimax, fikir beberapa langkah ke hadapan
+function best() {
+  let bestScore = -Infinity, choices = [];
+  const depth = fifo() ? 6 : 9;
+  for (const i of empties(board)) {
+    const s = apply(board, queue, i, "O", fifo());
+    const v = minimax(s.b, s.q, "X", depth - 1, lineOf(s.b, "O") ? "O" : null);
+    if (v > bestScore) { bestScore = v; choices = [i]; } else if (v === bestScore) choices.push(i);
+  }
+  return rand(choices);
+}
+
+function minimax(b, q, p, depth, winner) {
+  if (winner === "O") return 100 + depth;   // menang cepat lebih baik
+  if (winner === "X") return -100 - depth;
+  const free = empties(b);
+  if (depth === 0 || free.length === 0) return 0;
+  let bestV = p === "O" ? -Infinity : Infinity;
+  for (const i of free) {
+    const s = apply(b, q, i, p, fifo());
+    const v = minimax(s.b, s.q, p === "O" ? "X" : "O", depth - 1, lineOf(s.b, p) ? p : null);
+    bestV = p === "O" ? Math.max(bestV, v) : Math.min(bestV, v);
+  }
+  return bestV;
+}
+
+// ── Paparan ───────────────────────────────────────
+function render(line, who) {
+  // buah paling lama yang akan hilang pada giliran seterusnya pemain itu
+  const fading = fifo() && !over && queue[turn].length === MAX ? queue[turn][0] : -1;
+  $("board").innerHTML = "";
+  board.forEach((v, i) => {
+    const d = document.createElement("div");
+    d.className = "cell" + (v ? " " + v.toLowerCase() : "") + (i === fading ? " old" : "") + (line?.includes(i) ? " win" : "");
+    d.textContent = v === "X" ? "✕" : v === "O" ? "◯" : "";
+    d.onclick = () => play(i);
+    $("board").appendChild(d);
+  });
+  const cpu = mode() !== "2p";
+  $("status").textContent = !over
+    ? (cpu && turn === "O" ? "🤖 Komputer sedang fikir..." : `Giliran: ${turn === "X" ? "❌" : "⭕"}`)
+    : who === "D" ? "🤝 Seri!"
+    : cpu ? (who === "X" ? "🎉 Awak menang!" : "🤖 Komputer menang!")
+    : `🎉 ${who === "X" ? "❌" : "⭕"} Menang!`;
+  $("sx").textContent = score.X; $("so").textContent = score.O; $("sd").textContent = score.D;
+}
+
+newGame();
+</script>
+</body>
+</html>

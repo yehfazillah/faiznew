@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Teka Nombor 🔢</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#9a3412,#be185d); font-family:Segoe UI,sans-serif; color:white; }
+  .box { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:18px;
+         padding:32px 36px; width:340px; text-align:center; }
+  h1 { margin:0 0 6px; }
+  .sub { opacity:.8; margin-bottom:18px; }
+  select, input, button { font-size:18px; border:none; border-radius:10px; padding:10px 14px; }
+  input { width:110px; text-align:center; }
+  button { background:white; color:#be185d; font-weight:bold; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #hint { font-size:22px; font-weight:bold; margin:20px 0 8px; min-height:30px; }
+  #tries { opacity:.85; }
+  #history { margin-top:14px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center; }
+  .chip { padding:4px 10px; border-radius:20px; font-size:14px; }
+  .hi { background:#ef4444; } .lo { background:#3b82f6; } .ok { background:#22c55e; }
+  #again { display:none; margin-top:18px; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <div class="box">
+    <h1>🔢 Teka Nombor</h1>
+    <div class="sub">
+      Tahap:
+      <select id="level" onchange="newGame()">
+        <option value="50">Senang (1–50)</option>
+        <option value="100" selected>Biasa (1–100)</option>
+        <option value="1000">Susah (1–1000)</option>
+      </select>
+    </div>
+    <div>
+      <input id="guess" type="number" placeholder="?" autofocus>
+      <button id="btn" onclick="check()">Teka</button>
+    </div>
+    <div id="hint"></div>
+    <div id="tries"></div>
+    <div id="history"></div>
+    <button id="again" onclick="newGame()">Main Semula</button>
+  </div>
+
+<script>
+let secret, max, tries, done;
+const $ = id => document.getElementById(id);
+
+function newGame() {
+  max = +$("level").value;
+  secret = Math.floor(Math.random() * max) + 1;   // nombor rahsia 1..max
+  tries = 0;
+  done = false;
+  $("hint").textContent = `Saya fikir satu nombor 1–${max}`;
+  $("tries").textContent = "";
+  $("history").innerHTML = "";
+  $("again").style.display = "none";
+  $("btn").disabled = false;
+  $("guess").value = "";
+  $("guess").focus();
+}
+
+function check() {
+  if (done) return;
+  const g = +$("guess").value;
+  if (!g || g < 1 || g > max) { $("hint").textContent = `⚠️ Masukkan nombor 1–${max}`; return; }
+  tries++;
+
+  const chip = document.createElement("span");
+  chip.textContent = g;
+  if (g > secret)      { $("hint").textContent = "📉 Terlalu BESAR!"; chip.className = "chip hi"; }
+  else if (g < secret) { $("hint").textContent = "📈 Terlalu KECIL!"; chip.className = "chip lo"; }
+  else {
+    done = true;
+    chip.className = "chip ok";
+    $("hint").textContent = `🎉 Betul! Nombor ialah ${secret}`;
+    $("btn").disabled = true;
+    $("again").style.display = "inline-block";
+    const key = "tekaBest" + max;
+    const best = +localStorage.getItem(key) || Infinity;
+    if (tries < best) localStorage.setItem(key, tries);
+  }
+  $("history").appendChild(chip);
+
+  const best = localStorage.getItem("tekaBest" + max);
+  $("tries").textContent = `Cubaan: ${tries}` + (best ? `  ·  Terbaik: ${best}` : "");
+  $("guess").value = "";
+  $("guess").focus();
+}
+
+$("guess").addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+newGame();
+</script>
+</body>
+</html>

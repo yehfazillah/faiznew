@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>English Quiz 🇬🇧</title>
+<style>
+  body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#1d4ed8,#b91c1c); font-family:Segoe UI,sans-serif; color:white; }
+  .box { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.2); border-radius:18px;
+         padding:30px 34px; width:480px; text-align:center; }
+  h1 { margin:0 0 6px; }
+  .sub { opacity:.8; margin-bottom:20px; }
+  .years { display:flex; flex-direction:column; gap:12px; }
+  .yearBtn { font-size:20px; padding:16px; border:none; border-radius:12px; cursor:pointer; font-weight:bold;
+             background:white; color:#1d4ed8; transition:transform .15s; }
+  .yearBtn:hover { transform:scale(1.03); }
+  .yearBtn small { display:block; font-weight:normal; font-size:13px; opacity:.7; margin-top:4px; }
+  .top { display:flex; justify-content:space-between; font-size:14px; opacity:.9; }
+  .bar { height:8px; background:rgba(255,255,255,.2); border-radius:8px; margin:10px 0 22px; overflow:hidden; }
+  .bar div { height:100%; background:#facc15; transition:width .3s; }
+  #q { font-size:22px; font-weight:bold; margin-bottom:22px; min-height:90px; display:flex; align-items:center; justify-content:center; line-height:1.4; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .opt { font-size:17px; padding:14px; border:none; border-radius:12px; cursor:pointer; background:white; color:#0f172a;
+         font-weight:600; text-align:left; transition:.15s; }
+  .opt b { color:#1d4ed8; margin-right:8px; }
+  .opt:hover:not(:disabled) { transform:scale(1.03); }
+  .opt.right { background:#22c55e; color:white; } .opt.wrong { background:#ef4444; color:white; }
+  .opt:disabled { cursor:default; }
+  #feedback { margin-top:16px; font-size:17px; min-height:26px; font-weight:bold; }
+  .next { margin-top:14px; font-size:18px; padding:10px 28px; border:none; border-radius:10px; background:#facc15;
+          color:#0f172a; font-weight:bold; cursor:pointer; }
+  .big { font-size:64px; margin:10px 0; }
+  .review { text-align:left; max-height:260px; overflow-y:auto; background:rgba(0,0,0,.2); border-radius:10px;
+            padding:10px 14px; margin-top:16px; font-size:14px; line-height:1.8; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <div class="box" id="app"></div>
+
+<script>
+// Format: [soalan, JAWAPAN BETUL, salah1, salah2, salah3]
+const BANK = {
+  1: [
+    ["🍎 This is an …", "apple", "banana", "orange", "grape"],
+    ["🐱 This is a …", "cat", "dog", "cow", "hen"],
+    ["🐶 This is a …", "dog", "cat", "duck", "fish"],
+    ["🐟 This is a …", "fish", "bird", "frog", "goat"],
+    ["🚗 This is a …", "car", "bus", "bike", "boat"],
+    ["📚 These are …", "books", "pens", "bags", "chairs"],
+    ["☀️ This is the …", "sun", "moon", "star", "cloud"],
+    ["🌙 This is the …", "moon", "sun", "tree", "rain"],
+    ["What colour is a banana? 🍌", "yellow", "blue", "purple", "black"],
+    ["What colour is grass? 🌿", "green", "red", "pink", "white"],
+    ["What colour is the sky on a sunny day?", "blue", "brown", "orange", "black"],
+    ["What colour is milk? 🥛", "white", "green", "red", "yellow"],
+    ["2 + 1 = ? (in English)", "three", "two", "four", "five"],
+    ["What number is 'seven'?", "7", "5", "9", "11"],
+    ["What number is 'ten'?", "10", "2", "12", "6"],
+    ["How many legs does a hen have?", "two", "four", "six", "eight"],
+    ["Which letter comes after A?", "B", "C", "D", "Z"],
+    ["Which letter comes before D?", "C", "E", "B", "F"],
+    ["Which word starts with the letter 'b'?", "ball", "cat", "egg", "sun"],
+    ["Which word starts with the letter 's'?", "sun", "moon", "tree", "pen"],
+    ["Which is a vowel?", "a", "b", "c", "d"],
+    ["We see with our …", "eyes", "ears", "nose", "mouth"],
+    ["We hear with our …", "ears", "eyes", "hands", "legs"],
+    ["We smell with our …", "nose", "feet", "ears", "hair"],
+    ["We walk with our …", "legs", "ears", "eyes", "nose"],
+    ["'Good morning' is said in the …", "morning", "night", "evening", "midnight"],
+    ["When we meet a friend, we say …", "Hello!", "Goodbye!", "Sorry!", "Good night!"],
+    ["When we leave, we say …", "Goodbye!", "Hello!", "Good morning!", "Thank you!"],
+    ["When someone helps us, we say …", "Thank you!", "Go away!", "Hello!", "Good night!"],
+    ["Before going to bed, we say …", "Good night!", "Good morning!", "Hello!", "Good afternoon!"],
+    ["What is your name? — My name … Ali.", "is", "am", "are", "be"],
+    ["I … a boy.", "am", "is", "are", "be"],
+    ["The opposite of 'big' is …", "small", "tall", "long", "fat"],
+    ["The opposite of 'hot' is …", "cold", "warm", "sunny", "wet"],
+    ["The opposite of 'happy' is …", "sad", "glad", "funny", "nice"],
+    ["My mother's husband is my …", "father", "sister", "uncle", "brother"],
+    ["A baby dog is called a …", "puppy", "kitten", "calf", "chick"],
+    ["A baby cat is called a …", "kitten", "puppy", "duckling", "lamb"],
+    ["Which one can fly?", "bird", "cow", "fish", "cat"],
+    ["Which one lives in water?", "fish", "goat", "horse", "hen"],
+    ["Which day comes after Monday?", "Tuesday", "Sunday", "Friday", "Wednesday"],
+    ["Which day comes after Saturday?", "Sunday", "Monday", "Friday", "Thursday"],
+    ["How many days are there in a week?", "seven", "five", "six", "ten"],
+    ["We write with a …", "pencil", "spoon", "ball", "cup"],
+    ["We drink from a …", "cup", "book", "shoe", "chair"],
+    ["We sit on a …", "chair", "pen", "plate", "cap"],
+    ["We wear … on our feet.", "shoes", "hats", "gloves", "shirts"],
+    ["Choose the correct spelling.", "school", "skool", "schol", "scool"],
+    ["Choose the correct spelling.", "friend", "frend", "freind", "frind"],
+    ["One cat, two …", "cats", "cat", "cates", "caties"],
+  ],
+  2: [
+    ["She … a teacher.", "is", "am", "are", "be"],
+    ["They … my friends.", "are", "is", "am", "was"],
+    ["We … in Year 2.", "are", "is", "am", "be"],
+    ["He … a red bag.", "has", "have", "having", "haves"],
+    ["I … two brothers.", "have", "has", "is", "am"],
+    ["… is my pencil? It is on the table.", "Where", "What", "Who", "When"],
+    ["… is that man? He is my uncle.", "Who", "Where", "What", "How"],
+    ["… old are you? I am eight.", "How", "What", "Who", "Where"],
+    ["… is your favourite colour? Blue.", "What", "Who", "Where", "How"],
+    ["The book is … the bag. (dalam)", "in", "on", "under", "behind"],
+    ["The cat is … the table. (bawah)", "under", "in", "on", "above"],
+    ["The cup is … the table. (atas)", "on", "under", "in", "behind"],
+    ["One box, two …", "boxes", "boxs", "box", "boxies"],
+    ["One child, two …", "children", "childs", "childes", "child"],
+    ["One foot, two …", "feet", "foots", "footes", "feets"],
+    ["One man, two …", "men", "mans", "manes", "mens"],
+    ["The opposite of 'fast' is …", "slow", "quick", "long", "high"],
+    ["The opposite of 'open' is …", "close", "push", "start", "begin"],
+    ["The opposite of 'young' is …", "old", "new", "small", "short"],
+    ["The opposite of 'up' is …", "down", "in", "on", "over"],
+    ["A doctor works in a …", "hospital", "school", "bakery", "farm"],
+    ["A teacher works in a …", "school", "hospital", "garage", "shop"],
+    ["A farmer works on a …", "farm", "ship", "plane", "bank"],
+    ["A … flies an aeroplane.", "pilot", "chef", "nurse", "driver"],
+    ["A … cooks food.", "chef", "pilot", "postman", "fireman"],
+    ["It is raining. Bring an …", "umbrella", "ice cream", "kite", "ball"],
+    ["Which month comes after January?", "February", "March", "December", "June"],
+    ["Which month comes before December?", "November", "October", "January", "September"],
+    ["How many months are there in a year?", "twelve", "ten", "seven", "eleven"],
+    ["Which one is a fruit?", "mango", "carrot", "rice", "bread"],
+    ["Which one is a vegetable?", "carrot", "apple", "banana", "grape"],
+    ["Which one is a drink?", "juice", "rice", "cake", "egg"],
+    ["We brush our … every day.", "teeth", "shoes", "books", "chairs"],
+    ["We sleep in the …", "bedroom", "kitchen", "garden", "bathroom"],
+    ["We cook in the …", "kitchen", "bedroom", "living room", "garage"],
+    ["Ali … football every evening.", "plays", "play", "playing", "played"],
+    ["My sister … to school by bus.", "goes", "go", "going", "gone"],
+    ["Look! The birds are … in the sky.", "flying", "fly", "flies", "flew"],
+    ["I am … a book now.", "reading", "read", "reads", "readed"],
+    ["Can you swim? Yes, I …", "can", "can't", "do", "am"],
+    ["Choose the correct sentence.", "The dog is big.", "The dog are big.", "The dog am big.", "Big the dog is."],
+    ["Choose the correct sentence.", "I like to eat rice.", "I likes to eat rice.", "I like to eats rice.", "Rice eat I like."],
+    ["A sentence starts with a …", "capital letter", "small letter", "full stop", "number"],
+    ["A sentence ends with a …", "full stop", "capital letter", "comma", "space"],
+    ["Which word rhymes with 'cat'?", "hat", "dog", "cup", "pen"],
+    ["Which word rhymes with 'pen'?", "ten", "pin", "pan", "pot"],
+    ["Choose the correct spelling.", "beautiful", "beutiful", "beautifull", "butiful"],
+    ["Choose the correct spelling.", "because", "becos", "becuase", "beacuse"],
+    ["A place to borrow books is a …", "library", "canteen", "field", "toilet"],
+    ["We buy food at the school …", "canteen", "library", "office", "field"],
+  ],
+  3: [
+    ["Yesterday, I … to the zoo.", "went", "go", "goes", "going"],
+    ["Last night, we … dinner at home.", "ate", "eat", "eats", "eating"],
+    ["She … a letter to her grandmother yesterday.", "wrote", "write", "writes", "writing"],
+    ["They … football last Sunday.", "played", "play", "plays", "playing"],
+    ["The past tense of 'see' is …", "saw", "seed", "seen", "sees"],
+    ["The past tense of 'run' is …", "ran", "runned", "runs", "running"],
+    ["The past tense of 'buy' is …", "bought", "buyed", "buys", "brought"],
+    ["Ahmad is … than Ben. (tinggi)", "taller", "tall", "tallest", "more tall"],
+    ["An elephant is … than a dog.", "bigger", "big", "biggest", "more big"],
+    ["Mount Kinabalu is the … mountain in Malaysia.", "highest", "high", "higher", "most high"],
+    ["This is the … book I have ever read.", "best", "good", "better", "goodest"],
+    ["The plural of 'baby' is …", "babies", "babys", "babyes", "baby"],
+    ["The plural of 'knife' is …", "knives", "knifes", "knifs", "knive"],
+    ["The plural of 'mouse' is …", "mice", "mouses", "mices", "mouse"],
+    ["I have … umbrella.", "an", "a", "the", "two"],
+    ["She ate … orange.", "an", "a", "some", "two"],
+    ["He has … bicycle.", "a", "an", "two", "many"],
+    ["Ali and I are friends. … go to the same school.", "We", "They", "He", "She"],
+    ["This is Siti. … is my cousin.", "She", "He", "They", "It"],
+    ["That bag belongs to me. It is …", "mine", "my", "me", "I"],
+    ["I like apples … I don't like durians.", "but", "and", "so", "because"],
+    ["I was hungry, … I ate some bread.", "so", "but", "or", "because"],
+    ["I am happy … today is my birthday.", "because", "but", "so", "or"],
+    ["Do you want tea … coffee?", "or", "but", "so", "because"],
+    ["The synonym (sama maksud) of 'big' is …", "large", "tiny", "small", "short"],
+    ["The synonym of 'happy' is …", "glad", "angry", "sad", "tired"],
+    ["The synonym of 'begin' is …", "start", "end", "stop", "finish"],
+    ["The opposite of 'early' is …", "late", "soon", "first", "fast"],
+    ["The opposite of 'empty' is …", "full", "light", "clean", "open"],
+    ["The opposite of 'remember' is …", "forget", "know", "think", "learn"],
+    ["The cat is sleeping … the sofa and the table.", "between", "in", "on", "under"],
+    ["We have English class … Monday.", "on", "in", "at", "to"],
+    ["School starts … 7.30 a.m.", "at", "on", "in", "to"],
+    ["My birthday is … May.", "in", "on", "at", "by"],
+    ["What time is it? 🕒 (3:00)", "It is three o'clock.", "It is three thirty.", "It is half past two.", "It is thirteen o'clock."],
+    ["'Half past seven' is …", "7:30", "7:15", "6:30", "7:45"],
+    ["Which word is a verb (kata kerja)?", "jump", "happy", "table", "blue"],
+    ["Which word is a noun (kata nama)?", "teacher", "quickly", "run", "pretty"],
+    ["Which word is an adjective (kata sifat)?", "beautiful", "eat", "school", "slowly"],
+    ["Which punctuation ends a question?", "?", ".", ",", "!"],
+    ["Choose the correct sentence.", "Where do you live?", "Where you live?", "Where does you live?", "Where living you?"],
+    ["Choose the correct sentence.", "She doesn't like fish.", "She don't like fish.", "She not like fish.", "She doesn't likes fish."],
+    ["Does he like durian? — Yes, he …", "does", "do", "is", "likes"],
+    ["Are you tired? — No, I'm …", "not", "no", "don't", "isn't"],
+    ["We must … the road carefully.", "cross", "crossing", "crosses", "crossed"],
+    ["You … not litter in the classroom.", "should", "can", "are", "will"],
+    ["A person who writes stories is an …", "author", "artist", "athlete", "actor"],
+    ["The fourth month of the year is …", "April", "March", "May", "June"],
+    ["Choose the correct spelling.", "Wednesday", "Wensday", "Wednesdy", "Wedensday"],
+    ["Choose the correct spelling.", "different", "diffrent", "diferent", "differant"],
+  ],
+};
+
+const TOTAL = 50;
+const app = document.getElementById("app");
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+let year, questions, idx, score, answers;
+
+function home() {
+  app.innerHTML = `
+    <h1>🇬🇧 English Quiz</h1>
+    <div class="sub">Pilih tahun. Setiap set ada ${TOTAL} soalan.</div>
+    <div class="years">
+      ${[1, 2, 3].map(y => `
+        <button class="yearBtn" onclick="start(${y})">Year ${y}
+          <small>${["Vocabulary, colours, numbers, ABC, greetings, opposites", "is/am/are, has/have, Wh-questions, prepositions, plurals, jobs", "Past tense, comparatives, a/an, pronouns, conjunctions, synonyms, time"][y - 1]}
+          · Terbaik: ${localStorage.getItem("engBest" + y) ?? "-"}/${TOTAL}</small>
+        </button>`).join("")}
+    </div>`;
+}
+
+function start(y) {
+  year = y;
+  questions = shuffle(BANK[y]).slice(0, TOTAL).map(([q, a, ...w]) => ({ q, a, opts: shuffle([a, ...w]) }));
+  idx = 0; score = 0; answers = [];
+  show();
+}
+
+function show() {
+  const Q = questions[idx];
+  app.innerHTML = `
+    <div class="top"><span>Year ${year}</span><span>Question ${idx + 1}/${questions.length}</span><span>⭐ ${score}</span></div>
+    <div class="bar"><div style="width:${idx / questions.length * 100}%"></div></div>
+    <div id="q">${Q.q}</div>
+    <div class="opts">
+      ${Q.opts.map((o, i) => `<button class="opt" onclick="answer(${i})"><b>${"ABCD"[i]}</b>${o}</button>`).join("")}
+    </div>
+    <div id="feedback"></div>
+    <div id="nextWrap"></div>`;
+}
+
+function answer(i) {
+  const Q = questions[idx], btns = document.querySelectorAll(".opt");
+  const ok = Q.opts[i] === Q.a;
+  btns.forEach((b, j) => { b.disabled = true; if (Q.opts[j] === Q.a) b.classList.add("right"); });
+  if (ok) score++; else btns[i].classList.add("wrong");
+  answers.push({ q: Q.q, a: Q.a, you: Q.opts[i], ok });
+  document.getElementById("feedback").textContent = ok
+    ? pick(["🎉 Correct!", "👍 Well done!", "⭐ Great job!", "💯 Excellent!"])
+    : `❌ Wrong. Answer: ${"ABCD"[Q.opts.indexOf(Q.a)]}. ${Q.a}`;
+  document.getElementById("nextWrap").innerHTML =
+    `<button class="next" onclick="next()">${idx + 1 < questions.length ? "Next ➡" : "See Results 🏁"}</button>`;
+}
+
+function next() { idx++; idx < questions.length ? show() : result(); }
+
+function result() {
+  const n = questions.length, pct = Math.round(score / n * 100);
+  const best = +(localStorage.getItem("engBest" + year) ?? -1);
+  if (score > best) localStorage.setItem("engBest" + year, score);
+  const [emoji, msg] = pct >= 90 ? ["🏆", "Excellent!"] : pct >= 70 ? ["🌟", "Great!"] : pct >= 50 ? ["👍", "Good, keep trying!"] : ["💪", "Don't give up, try again!"];
+  const wrong = answers.filter(x => !x.ok);
+  app.innerHTML = `
+    <h1>Year ${year} Results</h1>
+    <div class="big">${emoji}</div>
+    <div style="font-size:32px;font-weight:bold">${score} / ${n}</div>
+    <div style="font-size:20px;margin:6px 0">${pct}% · ${msg}</div>
+    ${wrong.length ? `<div class="review"><b>Semak jawapan salah (${wrong.length}):</b><br>
+      ${wrong.map(x => `• ${x.q} → <span style="color:#86efac">${x.a}</span> <span style="opacity:.6">(awak: ${x.you})</span>`).join("<br>")}</div>` : ""}
+    <button class="next" onclick="start(${year})">Play Again 🔄</button>
+    <button class="next" style="background:white" onclick="home()">Pilih Tahun</button>`;
+}
+
+home();
+</script>
+</body>
+</html>

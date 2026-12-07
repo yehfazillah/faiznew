@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Burung Terbang 🐤</title>
+<style>
+  body { margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:#1e293b; font-family:Segoe UI,sans-serif; color:white; }
+  h1 { margin:0 0 10px; }
+  canvas { border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.5); cursor:pointer; }
+  p { opacity:.7; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <h1>🐤 Burung Terbang</h1>
+  <canvas id="c" width="360" height="540"></canvas>
+  <p>Tekan SPACE / klik untuk terbang</p>
+
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+const W = c.width, H = c.height;
+const GRAVITY = 0.45, JUMP = -7.5, GAP = 150, PIPE_W = 60, SPEED = 2.5;
+let bird, pipes, score, state, frame;
+let best = +localStorage.getItem("flappyBest") || 0;
+
+function reset() {
+  bird = { x: 80, y: H / 2, vy: 0, r: 14 };
+  pipes = [];
+  score = 0;
+  frame = 0;
+  state = "ready";            // ready → play → over
+}
+
+function flap() {
+  if (state === "over") { reset(); return; }
+  state = "play";
+  bird.vy = JUMP;
+}
+
+function update() {
+  if (state !== "play") return;
+  frame++;
+  bird.vy += GRAVITY;        // graviti tarik ke bawah
+  bird.y += bird.vy;
+
+  // paip baru setiap 90 frame, ketinggian lubang rawak
+  if (frame % 90 === 0) {
+    const top = 60 + Math.random() * (H - GAP - 140);
+    pipes.push({ x: W, top, passed: false });
+  }
+
+  for (const p of pipes) {
+    p.x -= SPEED;
+    // lepas paip = +1 skor
+    if (!p.passed && p.x + PIPE_W < bird.x) { p.passed = true; score++; }
+    // langgar paip?
+    const inX = bird.x + bird.r > p.x && bird.x - bird.r < p.x + PIPE_W;
+    const inGap = bird.y - bird.r > p.top && bird.y + bird.r < p.top + GAP;
+    if (inX && !inGap) die();
+  }
+  pipes = pipes.filter(p => p.x > -PIPE_W);
+
+  // langgar tanah atau siling
+  if (bird.y + bird.r > H - 40 || bird.y - bird.r < 0) die();
+}
+
+function die() {
+  state = "over";
+  if (score > best) { best = score; localStorage.setItem("flappyBest", best); }
+}
+
+function draw() {
+  // langit
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#38bdf8"); sky.addColorStop(1, "#bae6fd");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+  // paip
+  ctx.fillStyle = "#16a34a";
+  for (const p of pipes) {
+    ctx.fillRect(p.x, 0, PIPE_W, p.top);
+    ctx.fillRect(p.x, p.top + GAP, PIPE_W, H - p.top - GAP);
+    ctx.fillStyle = "#15803d";
+    ctx.fillRect(p.x - 4, p.top - 20, PIPE_W + 8, 20);
+    ctx.fillRect(p.x - 4, p.top + GAP, PIPE_W + 8, 20);
+    ctx.fillStyle = "#16a34a";
+  }
+
+  // tanah
+  ctx.fillStyle = "#a16207"; ctx.fillRect(0, H - 40, W, 40);
+  ctx.fillStyle = "#65a30d"; ctx.fillRect(0, H - 40, W, 8);
+
+  // burung (bulat kuning + mata + paruh), condong ikut kelajuan
+  ctx.save();
+  ctx.translate(bird.x, bird.y);
+  ctx.rotate(Math.max(-0.5, Math.min(1, bird.vy / 10)));
+  ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(0, 0, bird.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "white";   ctx.beginPath(); ctx.arc(5, -4, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "black";   ctx.beginPath(); ctx.arc(6, -4, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.moveTo(11, 1); ctx.lineTo(20, 4); ctx.lineTo(11, 7); ctx.fill();
+  ctx.restore();
+
+  // teks
+  ctx.fillStyle = "white"; ctx.textAlign = "center";
+  ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.lineWidth = 4;
+  ctx.font = "bold 44px Segoe UI";
+  ctx.strokeText(score, W / 2, 70); ctx.fillText(score, W / 2, 70);
+  ctx.font = "bold 22px Segoe UI";
+  if (state === "ready") {
+    ctx.strokeText("Tekan untuk mula", W / 2, H / 2 - 60);
+    ctx.fillText("Tekan untuk mula", W / 2, H / 2 - 60);
+  }
+  if (state === "over") {
+    ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(40, H / 2 - 90, W - 80, 150);
+    ctx.fillStyle = "white";
+    ctx.fillText("💥 Kalah!", W / 2, H / 2 - 50);
+    ctx.font = "18px Segoe UI";
+    ctx.fillText(`Skor: ${score}   Terbaik: ${best}`, W / 2, H / 2 - 15);
+    ctx.fillText("Tekan untuk main semula", W / 2, H / 2 + 30);
+  }
+}
+
+function loop() { update(); draw(); requestAnimationFrame(loop); }
+
+document.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); flap(); } });
+c.addEventListener("mousedown", flap);
+
+reset();
+loop();
+</script>
+</body>
+</html>

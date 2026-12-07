@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<title>Game Ular 🐍</title>
+<style>
+  body { margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(135deg,#1e1b4b,#312e81); font-family:Segoe UI,sans-serif; color:white; }
+  h1 { margin:0 0 8px; }
+  #info { display:flex; gap:24px; margin-bottom:12px; font-size:18px; }
+  canvas { background:#0f172a; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  #msg { margin-top:14px; opacity:.8; }
+</style>
+</head>
+<body>
+  <a href="index.html" style="position:fixed;top:16px;left:16px;color:white;text-decoration:none;background:rgba(0,0,0,.3);padding:8px 14px;border-radius:8px;font-family:Segoe UI">⬅ Menu</a>
+  <h1>🐍 Game Ular</h1>
+  <div id="info"><span>Skor: <b id="score">0</b></span><span>Terbaik: <b id="best">0</b></span></div>
+  <canvas id="c" width="400" height="400"></canvas>
+  <div id="msg">Tekan anak panah (⬆⬇⬅➡) untuk mula</div>
+
+<script>
+const c = document.getElementById("c"), ctx = c.getContext("2d");
+const SIZE = 20, CELLS = 20;
+let snake, dir, food, score, timer, running = false;
+let best = localStorage.getItem("best") || 0;
+document.getElementById("best").textContent = best;
+
+function reset() {
+  snake = [{x:10, y:10}];
+  dir = {x:0, y:0};
+  score = 0;
+  document.getElementById("score").textContent = 0;
+  placeFood();
+}
+
+function placeFood() {
+  do {
+    food = { x: Math.floor(Math.random()*CELLS), y: Math.floor(Math.random()*CELLS) };
+  } while (snake.some(s => s.x === food.x && s.y === food.y));
+}
+
+function step() {
+  const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+  // langgar dinding atau badan sendiri = kalah
+  if (head.x < 0 || head.y < 0 || head.x >= CELLS || head.y >= CELLS ||
+      snake.some(s => s.x === head.x && s.y === head.y)) return gameOver();
+
+  snake.unshift(head);
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    document.getElementById("score").textContent = score;
+    placeFood();
+  } else {
+    snake.pop();
+  }
+  draw();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, 400, 400);
+  ctx.fillStyle = "#f43f5e";                       // makanan
+  ctx.beginPath();
+  ctx.arc(food.x*SIZE+10, food.y*SIZE+10, 8, 0, Math.PI*2);
+  ctx.fill();
+  snake.forEach((s, i) => {                        // ular
+    ctx.fillStyle = i === 0 ? "#4ade80" : "#22c55e";
+    ctx.fillRect(s.x*SIZE+1, s.y*SIZE+1, SIZE-2, SIZE-2);
+  });
+}
+
+function gameOver() {
+  clearInterval(timer);
+  running = false;
+  if (score > best) { best = score; localStorage.setItem("best", best); }
+  document.getElementById("best").textContent = best;
+  document.getElementById("msg").textContent = `💥 Kalah! Skor: ${score}. Tekan anak panah untuk main semula`;
+  reset();
+}
+
+document.addEventListener("keydown", e => {
+  const keys = { ArrowUp:{x:0,y:-1}, ArrowDown:{x:0,y:1}, ArrowLeft:{x:-1,y:0}, ArrowRight:{x:1,y:0} };
+  const d = keys[e.key];
+  if (!d) return;
+  e.preventDefault();
+  if (d.x === -dir.x && d.y === -dir.y && snake.length > 1) return; // tak boleh patah balik
+  dir = d;
+  if (!running) {
+    running = true;
+    document.getElementById("msg").textContent = "Makan bulatan merah! 🍎";
+    timer = setInterval(step, 110);
+  }
+});
+
+reset();
+draw();
+</script>
+</body>
+</html>
